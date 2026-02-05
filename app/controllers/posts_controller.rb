@@ -1,5 +1,7 @@
 class PostsController < ApplicationController
   before_action :set_post, only: %i[ show edit update destroy ]
+  before_action :authenticate_user!, except: %i[index show]
+  before_action :authorize_post!, only: %i[edit update destroy]
 
   # GET /posts or /posts.json
   def index
@@ -66,5 +68,8 @@ class PostsController < ApplicationController
     # Only allow a list of trusted parameters through.
     def post_params
       params.require(:post).permit(:title, :body, :status)
+    end
+    def authorize_post!
+      redirect_to posts_path, alert: "権限がありません" unless @post.user == current_user
     end
 end
